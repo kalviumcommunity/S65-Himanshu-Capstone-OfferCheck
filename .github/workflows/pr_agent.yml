@@ -1,0 +1,28 @@
+name: PR-Agent review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+jobs:
+  review:
+    # Public repo: only the owner may spend the Gemini quota
+    if: github.actor == 'itzhimanshugt' && (github.event_name == 'pull_request' || github.event.issue.pull_request)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: the-pr-agent/pr-agent@e34269a5faca6de7c5ef29b0a8eee417ee3019d0 # v0.51.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_KEY }}
+          config.model: gemini/gemini-3.8-flash
+          config.fallback_models: '["gemini/gemini-3.6-flash","gemini/gemini-3.5-flash-lite"]'
+          config.custom_model_max_tokens: "1000000"
+          github_action_config.auto_review: "true"
+          github_action_config.auto_describe: "false"
+          github_action_config.auto_improve: "false"
